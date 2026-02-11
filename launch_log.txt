@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\pj\02_personal\01_meetingrecord\src\gui\main_window.py", line 10, in <module>
+    from src.gui.record_widget import RecordWidget
+  File "C:\pj\02_personal\01_meetingrecord\src\gui\record_widget.py", line 8, in <module>
+    from src.gui.live_transcriber import LiveTranscriber
+  File "C:\pj\02_personal\01_meetingrecord\src\gui\live_transcriber.py", line 4, in <module>
+    from faster_whisper import WhisperModel
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\faster_whisper\__init__.py", line 2, in <module>
+    from faster_whisper.transcribe import BatchedInferencePipeline, WhisperModel
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\faster_whisper\transcribe.py", line 13, in <module>
+    import ctranslate2
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\ctranslate2\__init__.py", line 58, in <module>
+    from ctranslate2 import converters, models, specs
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\ctranslate2\converters\__init__.py", line 1, in <module>
+    from ctranslate2.converters.converter import Converter
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\ctranslate2\converters\converter.py", line 8, in <module>
+    from ctranslate2.specs.model_spec import ACCEPTED_MODEL_TYPES, ModelSpec
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\ctranslate2\specs\__init__.py", line 1, in <module>
+    from ctranslate2.specs.attention_spec import RotaryScalingType
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\ctranslate2\specs\attention_spec.py", line 5, in <module>
+    from ctranslate2.specs import common_spec, model_spec
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\ctranslate2\specs\common_spec.py", line 3, in <module>
+    from ctranslate2.specs import model_spec
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\ctranslate2\specs\model_spec.py", line 18, in <module>
+    import torch
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\torch\__init__.py", line 280, in <module>
+    _load_dll_libraries()
+  File "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\torch\__init__.py", line 263, in _load_dll_libraries
+    raise err
+OSError: [WinError 1114] DLL 초기화 루틴을 실행할 수 없습니다. Error loading "C:\pj\02_personal\01_meetingrecord\.venv\Lib\site-packages\torch\lib\c10.dll" or one of its dependencies.

@@ -1,0 +1,25 @@
+# Core
+numpy
+scipy
+sounddevice
+PyQt6
+PyQt6-tools
+
+# AI / ML
+# Note: PyTorch should be installed with CUDA support explicitly before installing these if possible, 
+# but pip usually handles it if we point to the right index.
+faster-whisper
+pyannote.audio
+ollama
+chromadb
+sentence-transformers
+requests
+
+# Utilities
+soundfile
+regex
+ics
+fastapi
+uvicorn
+python-multipart
+websockets

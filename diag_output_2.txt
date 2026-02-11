@@ -1,0 +1,24 @@
+2026-02-10 16:28:32,850 - INFO - Starting System Diagnosis...
+2026-02-10 16:28:32,851 - INFO - Checking Recording...
+2026-02-10 16:28:32,969 - INFO - Audio Devices Found: 24
+2026-02-10 16:28:32,970 - INFO - PASS: Recording
+2026-02-10 16:28:32,970 - INFO - Checking Transcription...
+2026-02-10 16:28:35,782 - INFO - Initializing Transcriber...
+2026-02-10 16:28:35,782 - INFO - PASS: Transcription
+2026-02-10 16:28:35,782 - INFO - Checking Summarization...
+2026-02-10 16:28:36,123 - INFO - Summarizer Model: None
+2026-02-10 16:28:36,129 - INFO - HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+2026-02-10 16:28:36,140 - ERROR - FAIL: Summarization
+2026-02-10 16:28:36,140 - INFO - Checking RAG...
+2026-02-10 16:28:38,571 - INFO - Loaded RAG index with 4 documents.
+2026-02-10 16:28:38,571 - INFO - PASS: RAG
+2026-02-10 16:28:38,571 - INFO - Checking Pipeline...
+2026-02-10 16:28:38,572 - INFO - PASS: Pipeline
+2026-02-10 16:28:38,572 - INFO - ------------------------------
+2026-02-10 16:28:38,572 - INFO - Diagnosis Results:
+2026-02-10 16:28:38,572 - INFO - Recording: PASS
+2026-02-10 16:28:38,572 - INFO - Transcription: PASS
+2026-02-10 16:28:38,572 - INFO - Summarization: FAIL
+2026-02-10 16:28:38,572 - INFO - RAG (Search): PASS
+2026-02-10 16:28:38,572 - INFO - Pipeline: PASS
+2026-02-10 16:28:38,572 - INFO - ------------------------------

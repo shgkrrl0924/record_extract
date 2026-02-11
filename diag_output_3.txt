@@ -1,0 +1,26 @@
+2026-02-10 16:29:56,314 - INFO - Starting System Diagnosis...
+2026-02-10 16:29:56,314 - INFO - Checking Recording...
+2026-02-10 16:29:56,416 - INFO - Audio Devices Found: 24
+2026-02-10 16:29:56,416 - INFO - PASS: Recording
+2026-02-10 16:29:56,416 - INFO - Checking Transcription...
+2026-02-10 16:29:59,254 - INFO - Initializing Transcriber...
+2026-02-10 16:29:59,254 - INFO - PASS: Transcription
+2026-02-10 16:29:59,254 - INFO - Checking Summarization...
+2026-02-10 16:29:59,597 - INFO - Summarizer Model (Init): None
+2026-02-10 16:29:59,597 - INFO - Summarizer Default: llama3.1:8b
+2026-02-10 16:29:59,612 - INFO - HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 200 OK"
+2026-02-10 16:29:59,612 - ERROR - Summarizer init failed: 'name'
+2026-02-10 16:29:59,612 - ERROR - FAIL: Summarization
+2026-02-10 16:29:59,612 - INFO - Checking RAG...
+2026-02-10 16:30:01,950 - INFO - Loaded RAG index with 4 documents.
+2026-02-10 16:30:01,950 - INFO - PASS: RAG
+2026-02-10 16:30:01,950 - INFO - Checking Pipeline...
+2026-02-10 16:30:01,950 - INFO - PASS: Pipeline
+2026-02-10 16:30:01,950 - INFO - ------------------------------
+2026-02-10 16:30:01,950 - INFO - Diagnosis Results:
+2026-02-10 16:30:01,950 - INFO - Recording: PASS
+2026-02-10 16:30:01,950 - INFO - Transcription: PASS
+2026-02-10 16:30:01,950 - INFO - Summarization: FAIL
+2026-02-10 16:30:01,950 - INFO - RAG (Search): PASS
+2026-02-10 16:30:01,950 - INFO - Pipeline: PASS
+2026-02-10 16:30:01,950 - INFO - ------------------------------
