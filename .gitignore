@@ -1,37 +1,29 @@
-# Environments
-.venv/
-venv/
-env/
-.env
-
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Test/cache artifacts
 .pytest_cache/
-.mypy_cache/
+pytest-cache-files-*/
 
-# Node / Frontend
-node_modules/
-dist/
-dist-ssr/
-.vite/
-*.local
-.npm
-.eslintcache
+# Local logs and temp outputs
+*.log
+debug_*.txt
+diag_output*.txt
+system_check_output.txt
 
-# Project Specific
-data/
-*.wav
-*.mp3
-*.m4a
-*.json
-!package.json
-!tsconfig.json
-!composer.json
-
-# System
+# OS/editor
+.vscode/
 .DS_Store
 Thumbs.db
-.gemini/
-.agent/

@@ -1,13 +1,17 @@
 import logging
 import gc
-import torch
 import os
-from src.utils import MODELS_DIR
+
+try:
+    import torch
+except Exception:
+    torch = None
 
 logger = logging.getLogger(__name__)
 
 class SequentialPipeline:
-    def __init__(self):
+    def __init__(self, meeting_service=None):
+        self.meeting_service = meeting_service
         self.diarizer = None
         self.transcriber = None
         self.summarizer = None
@@ -15,7 +19,7 @@ class SequentialPipeline:
     def clear_vram(self):
         """Forcefully clears VRAM."""
         gc.collect()
-        if torch.cuda.is_available():
+        if torch is not None and torch.cuda.is_available():
             torch.cuda.empty_cache()
             torch.cuda.ipc_collect()
         logger.info("VRAM cleared.")
@@ -30,8 +34,8 @@ class SequentialPipeline:
 
         aligned_result = []
         for t_seg in transcript_segments:
-            t_start = t_seg['start']
-            t_end = t_seg['end']
+            t_start = t_seg.get("start", 0.0)
+            t_end = t_seg.get("end", 0.0)
             
             # Find overlapping speakers
             overlaps = {}
@@ -42,124 +46,72 @@ class SequentialPipeline:
                 duration = max(0, overlap_end - overlap_start)
                 
                 if duration > 0:
-                    speaker = d_seg['speaker']
-                    overlaps[speaker] = overlaps.get(speaker, 0) + duration
-            
-            # Assign best speaker
-            best_speaker = "Unknown"
-            if overlaps:
-                raw_speaker = max(overlaps, key=overlaps.get)
-                # Convert SPEAKER_00 -> unknown_1
-                if raw_speaker.startswith("SPEAKER_"):
-                    try:
-                        num = int(raw_speaker.split('_')[1])
-                        best_speaker = f"unknown_{num + 1}"
-                    except:
-                        best_speaker = raw_speaker
-                else:
-                    best_speaker = raw_speaker
-            
-            t_seg['speaker'] = best_speaker
-            aligned_result.append(t_seg)
-            
+                    spk = d_seg.get("speaker", "Unknown")
+                    overlaps[spk] = overlaps.get(spk, 0.0) + duration
+
+            best_speaker = max(overlaps, key=overlaps.get) if overlaps else t_seg.get("speaker", "Unknown")
+            aligned_result.append({
+                "start": t_start,
+                "end": t_end,
+                "text": t_seg.get("text", ""),
+                "speaker": best_speaker
+            })
+
         return aligned_result
 
     def run(self, audio_path, num_speakers=None, model_name=None):
-        logger.info("Starting Sequential Pipeline...")
+        """
+        Run the full sequential pipeline.
+        Returns: (final_script, summary_text, schedule_path)
+        """
+        logger.info(f"Starting pipeline for {audio_path}")
         final_script = []
-        full_text = ""
-
-        # Step 1: Diarization (Optional)
         diarization_result = []
+        schedule_path = None
+
+        if not os.path.exists(audio_path):
+            logger.error(f"Audio file not found: {audio_path}")
+            return [], "Transcription Failed", None
+
+        # Step 1: Diarization (optional)
         try:
             from src.diarizer import Diarizer
             self.diarizer = Diarizer()
-            # process() handles token check internally
-            diarization_result = self.diarizer.process(audio_path, num_speakers)
-            del self.diarizer
-            self.clear_vram()
+            diarization_result = self.diarizer.process_audio(audio_path)
         except Exception as e:
-            logger.error(f"Diarization step skipped/failed: {e}")
-
-        # Step 1.5: Voiceprint Matching (Optional)
-        if diarization_result:
-            try:
-                from src.voiceprint_manager import VoiceprintManager
-                import soundfile as sf
-                
-                logger.info("Starting Voiceprint Matching...")
-                vp_manager = VoiceprintManager()
-                
-                # We need to map "Speaker 0" -> "Real Name"
-                # Strategy: Take the longest segment for each speaker, identify it.
-                speaker_map = {}
-                
-                # Group segments by speaker
-                speaker_segments = {}
-                for seg in diarization_result:
-                    speaker = seg['speaker']
-                    duration = seg['end'] - seg['start']
-                    if speaker not in speaker_segments:
-                        speaker_segments[speaker] = []
-                    speaker_segments[speaker].append((duration, seg['start'], seg['end']))
-                
-                # Load audio once
-                data, samplerate = sf.read(audio_path)
-                
-                for speaker, segments in speaker_segments.items():
-                    # Get longest segment
-                    longest = max(segments, key=lambda x: x[0])
-                    start_sample = int(longest[1] * samplerate)
-                    end_sample = int(longest[2] * samplerate)
-                    
-                    # Extract audio (save to temp)
-                    segment_audio = data[start_sample:end_sample]
-                    temp_path = DATA_DIR / f"temp_{speaker}.wav"
-                    sf.write(temp_path, segment_audio, samplerate)
-                    
-                    # Identify
-                    real_name = vp_manager.identify_speaker(temp_path)
-                    
-                    # Cleanup
-                    if temp_path.exists():
-                        os.remove(temp_path)
-                        
-                    if real_name:
-                        speaker_map[speaker] = real_name
-                        
-                # Apply mapping
-                if speaker_map:
-                    for seg in diarization_result:
-                        if seg['speaker'] in speaker_map:
-                            seg['speaker'] = speaker_map[seg['speaker']]
-                    logger.info(f"Voiceprint matched: {speaker_map}")
-                
-                del vp_manager
-                self.clear_vram()
-                
-            except Exception as e:
-                logger.error(f"Voiceprint matching failed: {e}")
+            logger.warning(f"Diarization step skipped: {e}")
+            diarization_result = []
+        finally:
+            self.diarizer = None
+            self.clear_vram()
 
         # Step 2: Transcription
         transcript_result = []
         try:
-            from src.transcriber import Transcriber
             from src.vocabulary_manager import VocabularyManager
-            
-            # Load Vocabulary for prompt
-            vocab_manager = VocabularyManager()
-            vocab_prompt = vocab_manager.get_prompt_text()
+            from src.transcriber import Transcriber
+
+            vocab_prompt = VocabularyManager().get_prompt_text()
             if vocab_prompt:
-                logger.info(f"Using Custom Vocabulary: {vocab_prompt}")
-            
+                logger.info(f"Using custom vocabulary: {vocab_prompt}")
+
             whisper_model = os.getenv("WHISPER_MODEL", "medium")
             self.transcriber = Transcriber(model_size=whisper_model)
-            transcript_result = self.transcriber.process(audio_path, initial_prompt=vocab_prompt)
-            del self.transcriber
-            self.clear_vram()
+            transcript_result = self.transcriber.process(
+                audio_path,
+                initial_prompt=vocab_prompt or None,
+            )
         except Exception as e:
             logger.error(f"Transcription failed: {e}")
-            return [], "Transcription Failed"
+            return [], "Transcription Failed", None
+        finally:
+            if self.transcriber is not None:
+                try:
+                    self.transcriber.unload_model()
+                except Exception:
+                    pass
+            self.transcriber = None
+            self.clear_vram()
 
         # Step 3: Alignment (CPU)
         if diarization_result:
@@ -178,11 +130,12 @@ class SequentialPipeline:
             from src.summarizer import Summarizer
             self.summarizer = Summarizer(model_name=model_name)
             summary_text = self.summarizer.process(full_text)
-            del self.summarizer
-            self.clear_vram()
         except Exception as e:
             logger.error(f"Summarization step failed: {e}")
             summary_text = f"Error: {e}"
+        finally:
+            self.summarizer = None
+            self.clear_vram()
 
         # Step 5: Indexing (RAG)
         try:
@@ -194,13 +147,10 @@ class SequentialPipeline:
             meeting_id = os.path.basename(audio_path)
             metadata = {"date": str(datetime.now().date()), "title": meeting_id}
             rag.index_meeting(meeting_id, full_text, metadata)
-            del rag
-            # clear_vram not strictly needed if CPU used, but good practice
         except Exception as e:
             logger.error(f"Indexing failed: {e}")
 
         # Step 6: Schedule Extraction
-        schedule_path = None
         try:
             from src.schedule_extractor import ScheduleExtractor
             logger.info("Extracting Schedule...")

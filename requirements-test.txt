@@ -1,0 +1,9 @@
+fastapi
+starlette
+pydantic
+httpx
+numpy
+requests
+python-dotenv
+python-multipart
+pytest
